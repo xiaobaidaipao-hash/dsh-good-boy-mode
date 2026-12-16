@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "title": "小狗模式",
+    "description": "快速交付优先：信息够用就做完就停，回复简洁高效，禁止主动发散与多余自查。仅在选中同名 Agent 预设时生效。"
+  },
+  "panel": {
+    "title": "小狗模式",
+    "intro": "只在选中「小狗模式」Agent 预设时生效；未选中时完全不干预。",
+    "step1": "① 在新建会话的「Agent 预设」中选择「小狗模式」。",
+    "step2": "② 在本页下方的原生配置项中修改开关与提示词（无需重启）。",
+    "step3": "③ 建议搭配 ptc / minimal 预设风格，不推荐 standard。",
+    "configTitle": "可修改的配置项",
+    "cfg.enabled": "全局开关 enabled：关闭后插件完全不生效。",
+    "cfg.presetGate": "预设门控 presetGate：开启=仅小狗模式预设生效（推荐）。",
+    "cfg.promptEnabled": "提示词开关 promptEnabled：是否注入准则。",
+    "cfg.customSystemPrompt": "自定义提示词 customSystemPrompt：留空用内置精简版。",
+    "cfg.permissive": "解除过度设限 permissive：开启后要求模型不无谓设限、不用“我不能”搪塞（默认关闭；仅软提示，不改动宿主权限与安全边界）。",
+    "cfg.interventionMode": "干预模式 interventionMode：warn / steer / cancel（默认 steer）。",
+    "cfg.limits": "阈值：maxPureReasonCount / maxTotalTurns / repeatThreshold。",
+    "whitelist.title": "白名单关键词（用户主动要求时放宽限制）",
+    "whitelist.body": "仔细检查 / 全面验证 / 深度分析 / 复盘 / 严格审查 / deep analysis / double-check 等。",
+    "risk.title": "风险提示",
+    "risk.body": "cancel 模式会直接终止本轮，谨慎开启；permissive 仅为提示词软约束，不会绕过真实的安全 / 权限边界。"
+  }
+}

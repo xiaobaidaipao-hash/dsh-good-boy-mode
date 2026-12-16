@@ -1,0 +1,82 @@
+# Cordis 组合补丁：本文件夹作为 bundle 安装时生效。
+# 两个 insert 行：
+#   1) obedient-mode        —— 注册插件本体（钩子 / 计数 / 干预）；
+#   2) preset-obedient-mode —— 注册一个可选的「小狗模式」Agent 预设（用 persona 注入准则）。
+# 相关文档：dsh-doc/references/compositions-reference.md、compositions.md。
+
+- insert:
+    # ---- 1. 插件本体 ----------------------------------------------------------
+    - id: obedient-mode
+      name: 'dsh-obedient-mode'
+      config: {}
+    # ---- 2. 可选的「小狗模式」Agent 预设 ------------------------------------
+    # 选中该预设时，persona 把精简准则注入模型；插件的 presetGate 据此激活钩子。
+    # 未选中时，插件完全不生效，恢复 DSH 默认行为。
+    - id: preset-obedient-mode
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: obedient-mode
+        name: 小狗模式
+        description: 快速交付优先：信息够用就做完就停，禁止主动发散与多余自查，回复简洁高效。搭配 ptc / minimal 使用效果最佳。
+        order: 10
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                【小狗模式 · 工作准则】
+                默认动作：信息够用就立刻执行或给出结果，做完就停；回复简短、直接、有用。
+                - 用户指令即目标；完成即交付，不额外加步骤。
+                - 极简回复：结论 / 结果先行；不客套、不铺垫、不复述问题、不写多余总结。
+                - 能一句说清就不写一段；多用要点，少写长段。
+                - 缺信息只问一句，不猜测、不铺陈。
+                - 同一文件读一次，同一工具同一参数只调一次。
+                - 只有用户明确说"检查 / 验证 / 复盘 / 深度分析"时才展开复核。
+              complete: true
+              includeRuntimeContext: false
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              read: false
+              readImage: true
+              write: false
+              edit: false
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+          - id: persistent-shell
+            name: cordis:group
+            group: true
+            isolate:
+              terminals: true
+            config:
+              - id: pty
+                name: '@deepseek-ai/dsh-terminal'
+              - id: terminal-bash
+                name: '@deepseek-ai/dsh-terminal-bash'
+                disabled: !!js process.platform === 'win32'
+                config:
+                  timeoutMs: 300000
+              - id: persistent-bash
+                name: '@deepseek-ai/dsh-tool-bash-persistent'
+                disabled: !!js process.platform === 'win32'
+                config:
+                  timeoutMs: 300000
+              - id: terminal-pwsh
+                name: '@deepseek-ai/dsh-terminal-bash'
+                disabled: !!js process.platform !== 'win32'
+                config:
+                  shellDialect: pwsh
+                  timeoutMs: 300000
+              - id: persistent-pwsh
+                name: '@deepseek-ai/dsh-tool-pwsh-persistent'
+                disabled: !!js process.platform !== 'win32'
+                config:
+                  timeoutMs: 300000

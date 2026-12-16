@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "title": "Good Boy Mode",
+    "description": "Fast-delivery first: act and stop when you have enough, reply concisely, no unsolicited exploration or self-review. Active only when the matching Agent preset is selected."
+  },
+  "panel": {
+    "title": "Good Boy Mode",
+    "intro": "Active only when the \"Good Boy Mode\" Agent preset is selected; otherwise fully inert.",
+    "step1": "1. Pick the \"Good Boy Mode\" Agent preset when starting a new session.",
+    "step2": "2. Edit switches and the prompt in the native config form below this page (no restart needed).",
+    "step3": "3. Best paired with the ptc / minimal preset style; standard is not recommended.",
+    "configTitle": "Editable configuration",
+    "cfg.enabled": "enabled master switch: turn off to fully disable the plugin.",
+    "cfg.presetGate": "presetGate: on = only the Good Boy preset activates it (recommended).",
+    "cfg.promptEnabled": "promptEnabled: whether the rules are injected.",
+    "cfg.customSystemPrompt": "customSystemPrompt: leave blank to use the built-in concise rules.",
+    "cfg.permissive": "permissive: ask the model not to impose needless limits or deflect with \"I can't\" (default off; prompt-only, does not alter host permissions or safety boundaries).",
+    "cfg.interventionMode": "interventionMode: warn / steer / cancel (default steer).",
+    "cfg.limits": "Thresholds: maxPureReasonCount / maxTotalTurns / repeatThreshold.",
+    "whitelist.title": "Whitelist keywords (relax limits on explicit user request)",
+    "whitelist.body": "carefully check / thorough verification / deep analysis / review / strict audit / 仔细检查 / 深度分析, etc.",
+    "risk.title": "Risk note",
+    "risk.body": "cancel mode terminates the current turn immediately — enable with care; permissive is a soft prompt constraint and never bypasses real safety / permission boundaries."
+  }
+}
