@@ -15,6 +15,7 @@
     "cfg.promptEnabled": "提示词开关 promptEnabled：是否注入准则。",
     "cfg.customSystemPrompt": "自定义提示词 customSystemPrompt：留空用内置精简版。",
     "cfg.permissive": "解除过度设限 permissive：开启后要求模型不无谓设限、不用“我不能”搪塞（默认关闭；仅软提示，不改动宿主权限与安全边界）。",
+    "cfg.leanCode": "精简代码 leanCode：开启后要求思考与代码都简洁高效、减少代码量、禁止过量防御编程（默认开启；只保留真实边界的必要处理，保证功能正常）。",
     "cfg.interventionMode": "干预模式 interventionMode：warn / steer / cancel（默认 steer）。",
     "cfg.limits": "阈值：maxPureReasonCount / maxTotalTurns / repeatThreshold。",
     "whitelist.title": "白名单关键词（用户主动要求时放宽限制）",

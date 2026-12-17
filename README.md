@@ -92,6 +92,7 @@ npm run build        # 生成 lib/index.js（DSH 加载的是 JS，不是 TS）
 | `enabled` | boolean | `true` | 总开关。关闭后插件完全不注册钩子 |
 | `presetGate` | boolean | `true` | 预设门控。开启=仅「小狗模式」预设生效（**推荐**）；关闭=对所有会话生效（不推荐，回到全局模式） |
 | `permissive` | boolean | `false` | 解除过度设限：注入附加准则，要求模型少设限、少用“我不能”搪塞。**纯提示词软约束**，不改动真实权限 / 审批 / 沙箱 / 安全边界；默认关 |
+| `leanCode` | boolean | `true` | 精简代码：注入附加准则，要求思考与代码都简洁高效、减少代码量、禁止过量防御编程；只在真实边界（外部输入/I/O/用户数据）保留必要校验，保证功能正常；默认开 |
 | `promptEnabled` | boolean | `true` | 是否注入配套准则（`presetGate=false` 时走全局 system section；门控开启时若填了 `customSystemPrompt` 则经 `agent.inject` 注入） |
 | `customSystemPrompt` | string | `""` | 自定义准则，非空即覆盖预设里的 persona 准则；留空用内置精简版 |
 | `maxPureReasonCount` | number | `2` | 允许连续“无产出纯思考”最大次数，超过即干预 |

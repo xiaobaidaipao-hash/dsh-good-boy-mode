@@ -15,6 +15,7 @@
     "cfg.promptEnabled": "promptEnabled: whether the rules are injected.",
     "cfg.customSystemPrompt": "customSystemPrompt: leave blank to use the built-in concise rules.",
     "cfg.permissive": "permissive: ask the model not to impose needless limits or deflect with \"I can't\" (default off; prompt-only, does not alter host permissions or safety boundaries).",
+    "cfg.leanCode": "leanCode: ask the model to keep thinking and code concise, minimize code volume, and avoid excessive defensive programming (default on; keeps necessary checks only at real boundaries so functionality stays intact).",
     "cfg.interventionMode": "interventionMode: warn / steer / cancel (default steer).",
     "cfg.limits": "Thresholds: maxPureReasonCount / maxTotalTurns / repeatThreshold.",
     "whitelist.title": "Whitelist keywords (relax limits on explicit user request)",

@@ -77,6 +77,8 @@ export interface Config {
   customSystemPrompt: string
   /** 解除过度设限开关：注入“不要无谓设限/拒绝、不要用‘我不能’搪塞”的准则；默认关闭 */
   permissive: boolean
+  /** 精简代码开关：注入“写简洁高效代码、不做过量防御编程”的准则；默认开启 */
+  leanCode: boolean
   /** 连续“纯无效推理”最大次数 */
   maxPureReasonCount: number
   /** 整个任务最大 Agent 轮次上限（不含本插件注入的干预消息） */
@@ -102,6 +104,7 @@ export const Config: z<Config> = z.object({
   promptEnabled: z.boolean().default(true),
   customSystemPrompt: z.string().default(''),
   permissive: z.boolean().default(false),
+  leanCode: z.boolean().default(true),
   maxPureReasonCount: z.number().min(0).max(100).default(2),
   maxTotalTurns: z.number().min(1).max(1000).default(8),
   repeatThreshold: z.number().min(0).max(1).default(0.4),
@@ -138,9 +141,28 @@ const PERMISSIVE_ADDENDUM = `
 +- 不做多余的自我审查；对模糊请求先给出最有帮助的可行方案，而不是先质疑或推脱。
 +- 只在真正触及硬性边界（安全、违法、越权）时才说明限制，并给出替代方案，不长篇拒绝。`
 
+/**
+ * leanCode 开启（默认）时附加的“精简代码 / 精简思考”准则。
+ * 目标：写代码简洁高效、减少代码量；思考同样精简；但保留真实边界的必要处理，
+ * 保证功能正常可用，不因“简洁”而破坏用户正常使用。
+ */
+const LEAN_CODE_ADDENDUM = `
++- 思考精简：够用就动手，不写长篇推理、不反复权衡；结论与代码先行。
++- 写代码简洁高效、代码量最小：先给能跑通的最小实现，不堆砌抽象层、设计模式与样板代码。
++- 禁止过量防御编程：不为不可能的输入/分支写校验、try-catch 与兜底，信任内部调用与已有类型。
++- 只在真实边界做必要处理：外部输入、I/O、用户数据、网络/文件边界才校验；保证功能正常，不因精简而破坏可用性。`
+
 function resolveSystemPrompt(cfg: Config): string {
   const custom = (cfg.customSystemPrompt ?? '').trim()
   return custom || DEFAULT_SYSTEM_PROMPT
+}
+
+/** 按开关拼装最终注入文本：基础准则 + 精简代码 + 解除设限段。 */
+function buildInjectedPrompt(cfg: Config): string {
+  let body = resolveSystemPrompt(cfg)
+  if (cfg.leanCode) body += LEAN_CODE_ADDENDUM
+  if (cfg.permissive) body += PERMISSIVE_ADDENDUM
+  return body
 }
 
 /* ========================================================================== */
@@ -437,7 +459,7 @@ export function apply(ctx: Context, rawConfig: Config): void {
           const d = systemPrompt.section({
             name: 'obedient-mode',
             order: 1000,
-            text: resolveSystemPrompt(cfg),
+            text: buildInjectedPrompt(cfg),
           })
           disposers.push(d)
         }
@@ -473,10 +495,8 @@ export function apply(ctx: Context, rawConfig: Config): void {
         if (cfg.promptEnabled && !s.promptInjected) {
           try {
             const custom = (cfg.customSystemPrompt ?? '').trim()
-            let body = custom || resolveSystemPrompt(cfg)
-            // permissive 开关：把“解除过度设限”准则并入注入文本（最高优先级）
-            if (cfg.permissive) body += PERMISSIVE_ADDENDUM
-            const promptText = `【小狗模式 · 最高优先级准则】\n${body}`
+            // leanCode / permissive 开关：把对应准则并入注入文本（最高优先级）
+            const promptText = `【小狗模式 · 最高优先级准则】\n${buildInjectedPrompt(cfg)}`
             agent.inject(createUserMessage({
               content: [{ type: 'text', text: promptText }],
               source: { ...OBEDIENT_SOURCE, form: 'notice', summary: 'obedient-mode-custom-prompt' },
