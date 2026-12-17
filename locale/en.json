@@ -19,6 +19,8 @@
     "cfg.specFirst": "specFirst: before writing code, output a concise executable spec (files / interfaces / acceptance criteria) to reduce rework (default off).",
     "cfg.mandatoryVerify": "mandatoryVerify: require build / typecheck / test to pass before delivery, self-fix on failure (default off).",
     "cfg.maxVerifyRetries": "maxVerifyRetries: max auto-fix retries after a failed verification; stop and report honestly beyond it (default 2).",
+    "cfg.parallel": "parallel: guide the model to dispatch independent subtasks to subagents concurrently and auto-pick serial/parallel by speed (default off; prompt-only, no real OS threads).",
+    "cfg.maxParallel": "maxParallel: suggested max concurrent subtasks written into the prompt (default 4).",
     "cfg.interventionMode": "interventionMode: warn / steer / cancel (default steer).",
     "cfg.limits": "Thresholds: maxPureReasonCount / maxTotalTurns / repeatThreshold.",
     "whitelist.title": "Whitelist keywords (relax limits on explicit user request)",

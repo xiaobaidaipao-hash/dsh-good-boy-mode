@@ -85,6 +85,10 @@ export interface Config {
   mandatoryVerify: boolean
   /** 验证失败后自动修复的最大重试次数（超过则停下如实报告） */
   maxVerifyRetries: number
+  /** 并行编排开关：引导模型把相互独立的子任务分发给 subagent / workflow 并行执行；默认关闭 */
+  parallel: boolean
+  /** 建议的最大并行子任务数（软约束，写进提示词；默认 4） */
+  maxParallel: number
   /** 连续“纯无效推理”最大次数 */
   maxPureReasonCount: number
   /** 整个任务最大 Agent 轮次上限（不含本插件注入的干预消息） */
@@ -114,6 +118,8 @@ export const Config: z<Config> = z.object({
   specFirst: z.boolean().default(false),
   mandatoryVerify: z.boolean().default(false),
   maxVerifyRetries: z.number().min(0).max(20).default(2),
+  parallel: z.boolean().default(false),
+  maxParallel: z.number().min(1).max(32).default(4),
   maxPureReasonCount: z.number().min(0).max(100).default(2),
   maxTotalTurns: z.number().min(1).max(1000).default(8),
   repeatThreshold: z.number().min(0).max(1).default(0.4),
@@ -179,18 +185,33 @@ const VERIFY_ADDENDUM = `
 +- 有界自修复：验证失败就根据报错修，最多 __MAX_RETRIES__ 次；到上限仍失败则停下，明确报告失败点，不假装完成。
 +- 透明交付：说明改了什么、跑了什么验证、结果如何；验证没过就别写“已完成”。`
 
+/**
+ * parallel 开启时附加的“并行编排 / 自动分配”准则。
+ * 说明：Cordis 插件本身不创建 OS 线程；DSH 的并行能力来自 subagent / workflow。
+ * 因此这里只做软引导——让模型拆分独立子任务并发给 subagent，防止“假并行 / 重复造轮子”。
+ */
+const PARALLEL_ADDENDUM = `
++- 自动选路（速度优先）：动手前快速判断——单任务或强依赖任务直接串行做；多个相互独立的任务才拆分并行。哪种快用哪种，不为并行而并行。
++- 并行执行：独立子任务（不同文件 / 不同模块 / 互不依赖的调研）分派给 subagent 并发执行，别串行硬扛；并发上限 __MAX_PARALLEL__。
++- 自动分配：按子任务边界分派给不同 subagent；有前后依赖的按依赖顺序编排，不强行并行。
++- 安全边界：共享同一文件写权限、彼此有依赖的任务必须串行，避免冲突与重复劳动。
++- 汇总验收：并行结果回收后统一校验整合，子任务失败要显式报告，不假装成功。`
+
 function resolveSystemPrompt(cfg: Config): string {
   const custom = (cfg.customSystemPrompt ?? '').trim()
   return custom || DEFAULT_SYSTEM_PROMPT
 }
 
-/** 按开关拼装最终注入文本：基础准则 + 精简代码 + 规格先行 + 强制验证 + 解除设限段。 */
+/** 按开关拼装最终注入文本：基础准则 + 精简代码 + 规格先行 + 强制验证 + 并行编排 + 解除设限段。 */
 function buildInjectedPrompt(cfg: Config): string {
   let body = resolveSystemPrompt(cfg)
   if (cfg.leanCode) body += LEAN_CODE_ADDENDUM
   if (cfg.specFirst) body += SPEC_FIRST_ADDENDUM
   if (cfg.mandatoryVerify) {
     body += VERIFY_ADDENDUM.replace('__MAX_RETRIES__', String(cfg.maxVerifyRetries))
+  }
+  if (cfg.parallel) {
+    body += PARALLEL_ADDENDUM.replace('__MAX_PARALLEL__', String(cfg.maxParallel))
   }
   if (cfg.permissive) body += PERMISSIVE_ADDENDUM
   return body

@@ -18,6 +18,7 @@
 | ✅ 精简代码 | `leanCode`（默认开）——思考与代码都简洁高效、减少代码量、禁止过量防御编程；只保留真实边界的必要校验 |
 | ✅ 规格先行 | `specFirst`（默认关）——写代码前先产出精简可执行 spec（文件/接口/验收），减少返工 |
 | ✅ 强制验证 | `mandatoryVerify`（默认关）+ `maxVerifyRetries`——交付前必须跑通 build/typecheck/test，失败有界自修、如实报告 |
+| ✅ 并行编排 | `parallel`（默认关）+ `maxParallel`——引导模型按快慢自动选择串行/并行，把独立子任务分派给 subagent 并发执行（软提示，不创建真实线程） |
 | ✅ 解除过度设限 | `permissive`（默认关）——开启后要求模型不无谓设限、不用“我不能”搪塞；纯提示词软约束，不改动宿主权限 / 安全边界 |
 | ✅ 独立开关 | 总开关 `enabled`，关闭后完全不注册任何钩子，恢复 DSH 默认行为 |
 | ✅ 纯无效推理计数器 | 只有 reasoning 输出、无工具调用、无有效正文时累计；一旦有工具调用或正文输出立即清零 |
@@ -99,6 +100,8 @@ npm run build        # 生成 lib/index.js（DSH 加载的是 JS，不是 TS）
 | `specFirst` | boolean | `false` | 规格先行：写代码前先产出精简可执行 spec（涉及文件 / 关键接口 / 验收条件），减少边写边猜与返工；默认关 |
 | `mandatoryVerify` | boolean | `false` | 强制验证：交付前必须跑通项目 build / typecheck / test，失败则自修；纯提示词软约束，默认关 |
 | `maxVerifyRetries` | number | `2` | 验证失败后自动修复的最大次数，超过则停下如实报告失败点，不假装完成 |
+| `parallel` | boolean | `false` | 并行编排：引导模型按快慢自动选择串行/并行，把独立子任务分派给 subagent 并发执行。**软提示**，不创建真实 OS 线程；默认关 |
+| `maxParallel` | number | `4` | 建议的最大并行子任务数（写进提示词，软约束） |
 | `promptEnabled` | boolean | `true` | 是否注入配套准则（`presetGate=false` 时走全局 system section；门控开启时若填了 `customSystemPrompt` 则经 `agent.inject` 注入） |
 | `customSystemPrompt` | string | `""` | 自定义准则，非空即覆盖预设里的 persona 准则；留空用内置精简版 |
 | `maxPureReasonCount` | number | `2` | 允许连续“无产出纯思考”最大次数，超过即干预 |
@@ -171,6 +174,8 @@ extensive testing, double-check, verify thoroughly, detailed review, deep dive
 > 该附加段只是让模型“少废话、少推脱”，**不会**绕过 DSH 的真实权限、审批、沙箱或安全机制。
 
 `specFirst: true` / `mandatoryVerify: true` 时，会追加“规格先行 / 强制验证 + 有界自修复”两段（详见 `SYSTEM_PROMPT.md`）。两者互补：前者减少返工，后者保证交付质量，合起来即“编译器模式”的轻量实现（规格先行 + 验证闭环）。均为**纯提示词软约束**，默认关闭。
+
+`parallel: true` 时会追加“并行编排”段：引导模型按快慢自动选择串行/并行，把独立子任务分派给 subagent 并发执行（`maxParallel` 控制建议并发数）。注意 Cordis 插件本身**不创建 OS 线程**，这里只是引导模型使用 DSH 已有的 `subagent` / `workflow` 编排能力，属软提示，默认关闭。
 
 **为什么从 7 条否定式规则改成动作型准则？**
 

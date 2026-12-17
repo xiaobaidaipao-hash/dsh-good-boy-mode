@@ -19,6 +19,8 @@
     "cfg.specFirst": "规格先行 specFirst：写代码前先产出精简可执行规格（文件/接口/验收），减少返工（默认关闭）。",
     "cfg.mandatoryVerify": "强制验证 mandatoryVerify：交付前必须跑通构建/类型检查/测试，失败则自修（默认关闭）。",
     "cfg.maxVerifyRetries": "验证重试上限 maxVerifyRetries：验证失败后自动修复的最大次数，超过则停下如实报告（默认 2）。",
+    "cfg.parallel": "并行编排 parallel：引导模型把独立子任务分派给 subagent 并发执行，自动按快慢选择串行/并行（默认关闭；软提示，不创建真实线程）。",
+    "cfg.maxParallel": "并发上限 maxParallel：建议的最大并行子任务数，写进提示词（默认 4）。",
     "cfg.interventionMode": "干预模式 interventionMode：warn / steer / cancel（默认 steer）。",
     "cfg.limits": "阈值：maxPureReasonCount / maxTotalTurns / repeatThreshold。",
     "whitelist.title": "白名单关键词（用户主动要求时放宽限制）",
