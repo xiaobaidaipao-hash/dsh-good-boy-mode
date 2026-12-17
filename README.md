@@ -15,6 +15,9 @@
 | 功能 | 说明 |
 | --- | --- |
 | ✅ 预设门控 | `presetGate: true`（默认）——仅当选中「小狗模式」Agent 预设时钩子才生效，其他会话零干扰 |
+| ✅ 精简代码 | `leanCode`（默认开）——思考与代码都简洁高效、减少代码量、禁止过量防御编程；只保留真实边界的必要校验 |
+| ✅ 规格先行 | `specFirst`（默认关）——写代码前先产出精简可执行 spec（文件/接口/验收），减少返工 |
+| ✅ 强制验证 | `mandatoryVerify`（默认关）+ `maxVerifyRetries`——交付前必须跑通 build/typecheck/test，失败有界自修、如实报告 |
 | ✅ 解除过度设限 | `permissive`（默认关）——开启后要求模型不无谓设限、不用“我不能”搪塞；纯提示词软约束，不改动宿主权限 / 安全边界 |
 | ✅ 独立开关 | 总开关 `enabled`，关闭后完全不注册任何钩子，恢复 DSH 默认行为 |
 | ✅ 纯无效推理计数器 | 只有 reasoning 输出、无工具调用、无有效正文时累计；一旦有工具调用或正文输出立即清零 |
@@ -93,6 +96,9 @@ npm run build        # 生成 lib/index.js（DSH 加载的是 JS，不是 TS）
 | `presetGate` | boolean | `true` | 预设门控。开启=仅「小狗模式」预设生效（**推荐**）；关闭=对所有会话生效（不推荐，回到全局模式） |
 | `permissive` | boolean | `false` | 解除过度设限：注入附加准则，要求模型少设限、少用“我不能”搪塞。**纯提示词软约束**，不改动真实权限 / 审批 / 沙箱 / 安全边界；默认关 |
 | `leanCode` | boolean | `true` | 精简代码：注入附加准则，要求思考与代码都简洁高效、减少代码量、禁止过量防御编程；只在真实边界（外部输入/I/O/用户数据）保留必要校验，保证功能正常；默认开 |
+| `specFirst` | boolean | `false` | 规格先行：写代码前先产出精简可执行 spec（涉及文件 / 关键接口 / 验收条件），减少边写边猜与返工；默认关 |
+| `mandatoryVerify` | boolean | `false` | 强制验证：交付前必须跑通项目 build / typecheck / test，失败则自修；纯提示词软约束，默认关 |
+| `maxVerifyRetries` | number | `2` | 验证失败后自动修复的最大次数，超过则停下如实报告失败点，不假装完成 |
 | `promptEnabled` | boolean | `true` | 是否注入配套准则（`presetGate=false` 时走全局 system section；门控开启时若填了 `customSystemPrompt` 则经 `agent.inject` 注入） |
 | `customSystemPrompt` | string | `""` | 自定义准则，非空即覆盖预设里的 persona 准则；留空用内置精简版 |
 | `maxPureReasonCount` | number | `2` | 允许连续“无产出纯思考”最大次数，超过即干预 |
@@ -163,6 +169,8 @@ extensive testing, double-check, verify thoroughly, detailed review, deep dive
 ```
 
 > 该附加段只是让模型“少废话、少推脱”，**不会**绕过 DSH 的真实权限、审批、沙箱或安全机制。
+
+`specFirst: true` / `mandatoryVerify: true` 时，会追加“规格先行 / 强制验证 + 有界自修复”两段（详见 `SYSTEM_PROMPT.md`）。两者互补：前者减少返工，后者保证交付质量，合起来即“编译器模式”的轻量实现（规格先行 + 验证闭环）。均为**纯提示词软约束**，默认关闭。
 
 **为什么从 7 条否定式规则改成动作型准则？**
 

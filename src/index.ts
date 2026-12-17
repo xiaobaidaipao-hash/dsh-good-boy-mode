@@ -79,6 +79,12 @@ export interface Config {
   permissive: boolean
   /** 精简代码开关：注入“写简洁高效代码、不做过量防御编程”的准则；默认开启 */
   leanCode: boolean
+  /** 规格先行开关：写代码前先产出精简可执行 spec（文件/接口/验收），默认关闭 */
+  specFirst: boolean
+  /** 强制验证开关：交付前必须跑通 build/test/typecheck，默认关闭 */
+  mandatoryVerify: boolean
+  /** 验证失败后自动修复的最大重试次数（超过则停下如实报告） */
+  maxVerifyRetries: number
   /** 连续“纯无效推理”最大次数 */
   maxPureReasonCount: number
   /** 整个任务最大 Agent 轮次上限（不含本插件注入的干预消息） */
@@ -105,6 +111,9 @@ export const Config: z<Config> = z.object({
   customSystemPrompt: z.string().default(''),
   permissive: z.boolean().default(false),
   leanCode: z.boolean().default(true),
+  specFirst: z.boolean().default(false),
+  mandatoryVerify: z.boolean().default(false),
+  maxVerifyRetries: z.number().min(0).max(20).default(2),
   maxPureReasonCount: z.number().min(0).max(100).default(2),
   maxTotalTurns: z.number().min(1).max(1000).default(8),
   repeatThreshold: z.number().min(0).max(1).default(0.4),
@@ -152,15 +161,37 @@ const LEAN_CODE_ADDENDUM = `
 +- 禁止过量防御编程：不为不可能的输入/分支写校验、try-catch 与兜底，信任内部调用与已有类型。
 +- 只在真实边界做必要处理：外部输入、I/O、用户数据、网络/文件边界才校验；保证功能正常，不因精简而破坏可用性。`
 
+/**
+ * specFirst 开启时附加的“规格先行”准则。
+ * 攻击“需求模糊”：动手写代码前先把任务编译成精简可执行 spec，
+ * 避免边写边猜、返工。spec 只列要点，不写长篇分析（与 leanCode 协同）。
+ */
+const SPEC_FIRST_ADDENDUM = `
++- 规格先行：写/改代码前，先用 3~5 行列出可执行规格：涉及文件、关键接口、验收条件；需求已很清楚可一句带过。
++- 规格即契约：按 spec 实现，做完逐条对照；spec 之外的内容不擅自增加。`
+
+/**
+ * mandatoryVerify 开启时附加的“强制验证 + 有界自修复”准则。
+ * 攻击“反馈缺失”：交付前必须跑通编译/测试，失败则自修，达到上限如实报告而非假装完成。
+ */
+const VERIFY_ADDENDUM = `
++- 强制验证：交付前必须跑项目自带的构建/类型检查/测试（如 build / typecheck / test）；无脚本时至少做语法或运行校验。
++- 有界自修复：验证失败就根据报错修，最多 __MAX_RETRIES__ 次；到上限仍失败则停下，明确报告失败点，不假装完成。
++- 透明交付：说明改了什么、跑了什么验证、结果如何；验证没过就别写“已完成”。`
+
 function resolveSystemPrompt(cfg: Config): string {
   const custom = (cfg.customSystemPrompt ?? '').trim()
   return custom || DEFAULT_SYSTEM_PROMPT
 }
 
-/** 按开关拼装最终注入文本：基础准则 + 精简代码 + 解除设限段。 */
+/** 按开关拼装最终注入文本：基础准则 + 精简代码 + 规格先行 + 强制验证 + 解除设限段。 */
 function buildInjectedPrompt(cfg: Config): string {
   let body = resolveSystemPrompt(cfg)
   if (cfg.leanCode) body += LEAN_CODE_ADDENDUM
+  if (cfg.specFirst) body += SPEC_FIRST_ADDENDUM
+  if (cfg.mandatoryVerify) {
+    body += VERIFY_ADDENDUM.replace('__MAX_RETRIES__', String(cfg.maxVerifyRetries))
+  }
   if (cfg.permissive) body += PERMISSIVE_ADDENDUM
   return body
 }

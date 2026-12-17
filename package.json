@@ -1,7 +1,7 @@
 {
   "name": "dsh-obedient-mode",
   "description": "小狗模式插件（原听话模式）：可选 Agent 预设，快速交付优先、回复简洁；含纯推理计数、重复检测、分级干预、解除过度设限开关与 UI 面板，仅在选中预设时生效。",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "main": "lib/index.js",
